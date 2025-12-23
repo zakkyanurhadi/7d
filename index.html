@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7-Day Discipline Loop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .cycle-indicator {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .day-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .day-header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .day-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .priority-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .priority-item input {
+            flex: 1;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s;
+        }
+        .completed-item {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .distraction-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .category-btn {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .category-btn:hover {
+            border-color: #667eea;
+        }
+        .category-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .evaluation-question {
+            margin-bottom: 25px;
+        }
+        .summary-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .summary-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .checklist-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>7-Day Discipline Loop</h1>
+        <div class="cycle-indicator">Siklus <span id="cycleNumber">1</span> • Hari <span id="currentDay">1</span> dari 7</div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 14.28%"></div>
+        </div>
+
+        <div id="appContent"></div>
+    </div>
+
+    <script>
+        const APP_STATE_KEY = 'disciplineLoopState';
+        
+        let state = {
+            currentDay: 1,
+            cycleNumber: 1,
+            weeklyPriorities: [],
+            progressEntries: [],
+            eliminatedDistraction: null,
+            completedItem: null,
+            evaluation: {},
+            nextWeekSetup: {},
+            startDate: new Date().toISOString()
+        };
+
+        function loadState() {
+            const saved = localStorage.getItem(APP_STATE_KEY);
+            if (saved) {
+                state = JSON.parse(saved);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(APP_STATE_KEY, JSON.stringify(state));
+        }
+
+        function updateUI() {
+            document.getElementById('currentDay').textContent = state.currentDay;
+            document.getElementById('cycleNumber').textContent = state.cycleNumber;
+            document.getElementById('progressFill').style.width = (state.currentDay / 7 * 100) + '%';
+            
+            const content = document.getElementById('appContent');
+            content.innerHTML = getDayContent(state.currentDay);
+        }
+
+        function getDayContent(day) {
+            switch(day) {
+                case 1: return getDay1Content();
+                case 2: return getDay2Content();
+                case 3: return getDay3Content();
+                case 4: return getDay4Content();
+                case 5: return getDay5Content();
+                case 6: return getDay6Content();
+                case 7: return getDay7Content();
+                default: return '';
+            }
+        }
+
+        function getDay1Content() {
+            return `
+                <div class="day-header">
+                    <h2>Hari 1: Reset & Prioritas</h2>
+                    <p>Menentukan arah utama minggu ini tanpa multitasking</p>
+                </div>
+                
+                <div class="info-box">
+                    💡 Fokus pada maksimal 3 prioritas utama. Hindari multitasking berlebihan.
+                </div>
+
+                <div class="form-group">
+                    <label>Fokus Utama Mingguan</label>
+                    <input type="text" id="priority1" placeholder="Contoh: Menyelesaikan modul pembelajaran X" value="${state.weeklyPriorities[0] || ''}">
+                </div>
+
+                <div class="form-group">
+                    <label>Prioritas 2 (Opsional)</label>
+                    <input type="text" id="priority2" placeholder="Contoh: Membangun kebiasaan olahraga pagi" value="${state.weeklyPriorities[1] || ''}">
+                </div>
+
+                <div class="form-group">
+                    <label>Prioritas 3 (Opsional)</label>
+                    <input type="text" id="priority3" placeholder="Contoh: Mengerjakan proyek sampingan 2 jam/hari" value="${state.weeklyPriorities[2] || ''}">
+                </div>
+
+                <button class="btn" onclick="saveDay1()">Lanjut ke Hari 2</button>
+            `;
+        }
+
+        function getDay2Content() {
+            return `
+                <div class="day-header">
+                    <h2>Hari 2: Eksekusi Minimum</h2>
+                    <p>Membangun momentum melalui standar minimum</p>
+                </div>
+
+                <div class="info-box">
+                    🎯 Fokus pada konsistensi, bukan kesempurnaan. Progres sekecil apa pun tetap berarti.
+                </div>
+
+                ${state.weeklyPriorities.map((p, i) => `
+                    <div class="summary-card">
+                        <h4>Prioritas ${i+1}: ${p}</h4>
+                    </div>
+                `).join('')}
+
+                <div class="form-group">
+                    <label>Progres Hari Ini</label>
+                    <textarea id="progressDay2" placeholder="Tuliskan progres minimal yang telah Anda capai hari ini...">${state.progressEntries[0] || ''}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Waktu Eksekusi (Opsional)</label>
+                    <input type="text" id="timeDay2" placeholder="Contoh: 09:00 - 10:30" value="${state.progressEntries[1] || ''}">
+                </div>
+
+                <button class="btn" onclick="saveDay2()">Lanjut ke Hari 3</button>
+                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+            `;
+        }
+
+        function getDay3Content() {
+            return `
+                <div class="day-header">
+                    <h2>Hari 3: Konsistensi</h2>
+                    <p>Mengulang eksekusi di waktu yang sama</p>
+                </div>
+
+                <div class="warning-box">
+                    ⚠️ Tidak dapat menambah target baru. Fokus pada konsistensi dari hari kemarin.
+                </div>
+
+                ${state.progressEntries[1] ? `
+                    <div class="info-box">
+                        🕐 Target waktu kemarin: ${state.progressEntries[1]}
+                    </div>
+                ` : ''}
+
+                ${state.weeklyPriorities.map((p, i) => `
+                    <div class="summary-card">
+                        <h4>Prioritas ${i+1}: ${p}</h4>
+                    </div>
+                `).join('')}
+
+                <div class="form-group">
+                    <label>Progres Hari Ini (Lanjutan)</label>
+                    <textarea id="progressDay3" placeholder="Lanjutkan progres dari kemarin...">${state.progressEntries[2] || ''}</textarea>
+                </div>
+
+                <button class="btn" onclick="saveDay3()">Lanjut ke Hari 4</button>
+                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+            `;
+        }
+
+        function getDay4Content() {
+            return `
+                <div class="day-header">
+                    <h2>Hari 4: Eliminasi Distraksi</h2>
+                    <p>Menghilangkan satu distraksi utama minggu ini</p>
+                </div>
+
+                <div class="info-box">
+                    🚫 Pilih SATU distraksi utama yang akan dieliminasi minggu ini.
+                </div>
+
+                <div class="form-group">
+                    <label>Kategori Distraksi</label>
+                    <div class="distraction-categories">
+                        <div class="category-btn" onclick="selectCategory('aplikasi')">📱 Aplikasi</div>
+                        <div class="category-btn" onclick="selectCategory('kebiasaan')">🔄 Kebiasaan</div>
+                        <div class="category-btn" onclick="selectCategory('orang')">👥 Orang</div>
+                        <div class="category-btn" onclick="selectCategory('lainnya')">📋 Lainnya</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Distraksi yang Akan Dieliminasi</label>
+                    <input type="text" id="distractionName" placeholder="Contoh: Media sosial di jam kerja" value="${state.eliminatedDistraction?.name || ''}">
+                </div>
+
+                <div class="form-group">
+                    <label>Tindakan Tegas</label>
+                    <textarea id="distractionAction" placeholder="Contoh: Hapus aplikasi Instagram dari ponsel, blokir situs dengan app blocker">${state.eliminatedDistraction?.action || ''}</textarea>
+                </div>
+
+                <button class="btn" onclick="saveDay4()">Lanjut ke Hari 5</button>
+                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+            `;
+        }
+
+        function getDay5Content() {
+            return `
+                <div class="day-header">
+                    <h2>Hari 5: Penyelesaian</h2>
+                    <p>Menyelesaikan satu item hingga status selesai</p>
+                </div>
+
+                <div class="info-box">
+                    ✅ Pilih satu prioritas dan selesaikan hingga status DONE.
+                </div>
+
+                ${state.weeklyPriorities.map((p, i) => `
+                    <div class="checklist-item">
+                        <input type="checkbox" id="complete${i}" ${state.completedItem?.index === i ? 'checked' : ''}>
+                        <label for="complete${i}">${p}</label>
+                    </div>
+                `).join('')}
+
+                <div class="form-group">
+                    <label>Bukti Penyelesaian</label>
+                    <textarea id="completionProof" placeholder="Jelaskan bagaimana item ini telah diselesaikan...">${state.completedItem?.proof || ''}</textarea>
+                </div>
+
+                <button class="btn" onclick="saveDay5()">Lanjut ke Hari 6</button>
+                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+            `;
+        }
+
+        function getDay6Content() {
+            return `
+                <div class="day-header">
+                    <h2>Hari 6: Evaluasi Kering</h2>
+                    <p>Melakukan evaluasi objektif tanpa emosi</p>
+                </div>
+
+                <div class="info-box">
+                    📊 Evaluasi berdasarkan fakta, bukan perasaan.
+                </div>
+
+                <div class="evaluation-question">
+                    <div class="form-group">
+                        <label>Apa yang berhasil?</label>
+                        <textarea id="evalSuccess" placeholder="Tuliskan fakta tentang apa yang berjalan baik...">${state.evaluation.success || ''}</textarea>
+                    </div>
+                </div>
+
+                <div class="evaluation-question">
+                    <div class="form-group">
+                        <label>Apa yang gagal?</label>
+                        <textarea id="evalFailed" placeholder="Tuliskan fakta tentang apa yang tidak berjalan...">${state.evaluation.failed || ''}</textarea>
+                    </div>
+                </div>
+
+                <div class="evaluation-question">
+                    <div class="form-group">
+                        <label>Satu perbaikan kecil apa yang bisa dilakukan?</label>
+                        <textarea id="evalImprovement" placeholder="Satu tindakan konkret untuk minggu depan...">${state.evaluation.improvement || ''}</textarea>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="saveDay6()">Lanjut ke Hari 7</button>
+                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+            `;
+        }
+
+        function getDay7Content() {
+            return `
+                <div class="day-header">
+                    <h2>Hari 7: Kunci & Ulangi</h2>
+                    <p>Mengunci parameter minggu berikutnya</p>
+                </div>
+
+                <div class="info-box">
+                    🔒 Setup minggu depan dan mulai siklus baru.
+                </div>
+
+                <div class="form-group">
+                    <label>Fokus Minggu Depan</label>
+                    <input type="text" id="nextFocus" placeholder="Fokus utama untuk siklus berikutnya" value="${state.nextWeekSetup.focus || ''}">
+                </div>
+
+                <div class="form-group">
+                    <label>Jam Kerja Utama</label>
+                    <input type="text" id="workingHours" placeholder="Contoh: 09:00 - 12:00 dan 14:00 - 17:00" value="${state.nextWeekSetup.hours || ''}">
+                </div>
+
+                <div class="form-group">
+                    <label>Distraksi yang Tetap Diblokir</label>
+                    <textarea id="blockedDistractions" placeholder="Daftar distraksi yang akan terus dieliminasi...">${state.nextWeekSetup.blocked || ''}</textarea>
+                </div>
+
+                <div class="summary-card">
+                    <h4>Ringkasan Minggu Ini</h4>
+                    <p><strong>Prioritas:</strong> ${state.weeklyPriorities.join(', ')}</p>
+                    <p><strong>Distraksi Dieliminasi:</strong> ${state.eliminatedDistraction?.name || '-'}</p>
+                    <p><strong>Item Diselesaikan:</strong> ${state.completedItem ? state.weeklyPriorities[state.completedItem.index] : '-'}</p>
+                </div>
+
+                <button class="btn" onclick="saveDay7()">Mulai Siklus Baru</button>
+                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+            `;
+        }
+
+        function saveDay1() {
+            const p1 = document.getElementById('priority1').value.trim();
+            if (!p1) {
+                alert('Minimal satu fokus utama harus diisi!');
+                return;
+            }
+            
+            state.weeklyPriorities = [
+                p1,
+                document.getElementById('priority2').value.trim(),
+                document.getElementById('priority3').value.trim()
+            ].filter(p => p);
+
+            state.currentDay = 2;
+            saveState();
+            updateUI();
+        }
+
+        function saveDay2() {
+            const progress = document.getElementById('progressDay2').value.trim();
+            if (!progress) {
+                alert('Progres harus diisi!');
+                return;
+            }
+            
+            state.progressEntries[0] = progress;
+            state.progressEntries[1] = document.getElementById('timeDay2').value.trim();
+            state.currentDay = 3;
+            saveState();
+            updateUI();
+        }
+
+        function saveDay3() {
+            const progress = document.getElementById('progressDay3').value.trim();
+            if (!progress) {
+                alert('Progres harus diisi!');
+                return;
+            }
+            
+            state.progressEntries[2] = progress;
+            state.currentDay = 4;
+            saveState();
+            updateUI();
+        }
+
+        function selectCategory(category) {
+            document.q
