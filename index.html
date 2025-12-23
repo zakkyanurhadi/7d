@@ -78,18 +78,6 @@
             resize: vertical;
             min-height: 100px;
         }
-        .priority-item {
-            background: #f8f9fa;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .priority-item input {
-            flex: 1;
-        }
         .btn {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
@@ -105,6 +93,9 @@
         .btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .btn:active {
+            transform: translateY(0);
         }
         .btn:disabled {
             opacity: 0.5;
@@ -126,13 +117,6 @@
             height: 100%;
             background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
             transition: width 0.5s;
-        }
-        .completed-item {
-            background: #d4edda;
-            border: 2px solid #28a745;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 15px;
         }
         .info-box {
             background: #e7f3ff;
@@ -164,17 +148,16 @@
             cursor: pointer;
             transition: all 0.3s;
             text-align: center;
+            user-select: none;
         }
         .category-btn:hover {
             border-color: #667eea;
+            background: #f8f9fa;
         }
         .category-btn.selected {
             background: #667eea;
             color: white;
             border-color: #667eea;
-        }
-        .evaluation-question {
-            margin-bottom: 25px;
         }
         .summary-card {
             background: #f8f9fa;
@@ -190,14 +173,27 @@
             padding: 10px;
             margin-bottom: 8px;
             background: white;
+            border: 2px solid #e0e0e0;
             border-radius: 5px;
             display: flex;
             align-items: center;
             gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .checklist-item:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
         }
         .checklist-item input[type="checkbox"] {
             width: 20px;
             height: 20px;
+            cursor: pointer;
+        }
+        .checklist-item label {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
         }
         @media (max-width: 600px) {
             .container {
@@ -235,6 +231,8 @@
             nextWeekSetup: {},
             startDate: new Date().toISOString()
         };
+
+        let selectedCategory = '';
 
         function loadState() {
             const saved = localStorage.getItem(APP_STATE_KEY);
@@ -295,7 +293,7 @@
                     <input type="text" id="priority3" placeholder="Contoh: Mengerjakan proyek sampingan 2 jam/hari" value="${state.weeklyPriorities[2] || ''}">
                 </div>
 
-                <button class="btn" onclick="saveDay1()">Lanjut ke Hari 2</button>
+                <button class="btn" id="btnDay1">Lanjut ke Hari 2</button>
             `;
         }
 
@@ -326,8 +324,8 @@
                     <input type="text" id="timeDay2" placeholder="Contoh: 09:00 - 10:30" value="${state.progressEntries[1] || ''}">
                 </div>
 
-                <button class="btn" onclick="saveDay2()">Lanjut ke Hari 3</button>
-                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+                <button class="btn" id="btnDay2">Lanjut ke Hari 3</button>
+                <button class="btn btn-secondary" id="btnBack2">Kembali</button>
             `;
         }
 
@@ -359,8 +357,8 @@
                     <textarea id="progressDay3" placeholder="Lanjutkan progres dari kemarin...">${state.progressEntries[2] || ''}</textarea>
                 </div>
 
-                <button class="btn" onclick="saveDay3()">Lanjut ke Hari 4</button>
-                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+                <button class="btn" id="btnDay3">Lanjut ke Hari 4</button>
+                <button class="btn btn-secondary" id="btnBack3">Kembali</button>
             `;
         }
 
@@ -378,10 +376,10 @@
                 <div class="form-group">
                     <label>Kategori Distraksi</label>
                     <div class="distraction-categories">
-                        <div class="category-btn" onclick="selectCategory('aplikasi')">📱 Aplikasi</div>
-                        <div class="category-btn" onclick="selectCategory('kebiasaan')">🔄 Kebiasaan</div>
-                        <div class="category-btn" onclick="selectCategory('orang')">👥 Orang</div>
-                        <div class="category-btn" onclick="selectCategory('lainnya')">📋 Lainnya</div>
+                        <div class="category-btn" data-category="aplikasi">📱 Aplikasi</div>
+                        <div class="category-btn" data-category="kebiasaan">🔄 Kebiasaan</div>
+                        <div class="category-btn" data-category="orang">👥 Orang</div>
+                        <div class="category-btn" data-category="lainnya">📋 Lainnya</div>
                     </div>
                 </div>
 
@@ -395,8 +393,8 @@
                     <textarea id="distractionAction" placeholder="Contoh: Hapus aplikasi Instagram dari ponsel, blokir situs dengan app blocker">${state.eliminatedDistraction?.action || ''}</textarea>
                 </div>
 
-                <button class="btn" onclick="saveDay4()">Lanjut ke Hari 5</button>
-                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+                <button class="btn" id="btnDay4">Lanjut ke Hari 5</button>
+                <button class="btn btn-secondary" id="btnBack4">Kembali</button>
             `;
         }
 
@@ -412,7 +410,7 @@
                 </div>
 
                 ${state.weeklyPriorities.map((p, i) => `
-                    <div class="checklist-item">
+                    <div class="checklist-item" data-index="${i}">
                         <input type="checkbox" id="complete${i}" ${state.completedItem?.index === i ? 'checked' : ''}>
                         <label for="complete${i}">${p}</label>
                     </div>
@@ -423,8 +421,8 @@
                     <textarea id="completionProof" placeholder="Jelaskan bagaimana item ini telah diselesaikan...">${state.completedItem?.proof || ''}</textarea>
                 </div>
 
-                <button class="btn" onclick="saveDay5()">Lanjut ke Hari 6</button>
-                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+                <button class="btn" id="btnDay5">Lanjut ke Hari 6</button>
+                <button class="btn btn-secondary" id="btnBack5">Kembali</button>
             `;
         }
 
@@ -439,29 +437,23 @@
                     📊 Evaluasi berdasarkan fakta, bukan perasaan.
                 </div>
 
-                <div class="evaluation-question">
-                    <div class="form-group">
-                        <label>Apa yang berhasil?</label>
-                        <textarea id="evalSuccess" placeholder="Tuliskan fakta tentang apa yang berjalan baik...">${state.evaluation.success || ''}</textarea>
-                    </div>
+                <div class="form-group">
+                    <label>Apa yang berhasil?</label>
+                    <textarea id="evalSuccess" placeholder="Tuliskan fakta tentang apa yang berjalan baik...">${state.evaluation.success || ''}</textarea>
                 </div>
 
-                <div class="evaluation-question">
-                    <div class="form-group">
-                        <label>Apa yang gagal?</label>
-                        <textarea id="evalFailed" placeholder="Tuliskan fakta tentang apa yang tidak berjalan...">${state.evaluation.failed || ''}</textarea>
-                    </div>
+                <div class="form-group">
+                    <label>Apa yang gagal?</label>
+                    <textarea id="evalFailed" placeholder="Tuliskan fakta tentang apa yang tidak berjalan...">${state.evaluation.failed || ''}</textarea>
                 </div>
 
-                <div class="evaluation-question">
-                    <div class="form-group">
-                        <label>Satu perbaikan kecil apa yang bisa dilakukan?</label>
-                        <textarea id="evalImprovement" placeholder="Satu tindakan konkret untuk minggu depan...">${state.evaluation.improvement || ''}</textarea>
-                    </div>
+                <div class="form-group">
+                    <label>Satu perbaikan kecil apa yang bisa dilakukan?</label>
+                    <textarea id="evalImprovement" placeholder="Satu tindakan konkret untuk minggu depan...">${state.evaluation.improvement || ''}</textarea>
                 </div>
 
-                <button class="btn" onclick="saveDay6()">Lanjut ke Hari 7</button>
-                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+                <button class="btn" id="btnDay6">Lanjut ke Hari 7</button>
+                <button class="btn btn-secondary" id="btnBack6">Kembali</button>
             `;
         }
 
@@ -498,8 +490,8 @@
                     <p><strong>Item Diselesaikan:</strong> ${state.completedItem ? state.weeklyPriorities[state.completedItem.index] : '-'}</p>
                 </div>
 
-                <button class="btn" onclick="saveDay7()">Mulai Siklus Baru</button>
-                <button class="btn btn-secondary" onclick="goBack()">Kembali</button>
+                <button class="btn" id="btnDay7">Mulai Siklus Baru</button>
+                <button class="btn btn-secondary" id="btnBack7">Kembali</button>
             `;
         }
 
@@ -519,6 +511,7 @@
             state.currentDay = 2;
             saveState();
             updateUI();
+            attachEventListeners();
         }
 
         function saveDay2() {
@@ -533,6 +526,7 @@
             state.currentDay = 3;
             saveState();
             updateUI();
+            attachEventListeners();
         }
 
         function saveDay3() {
@@ -546,7 +540,16 @@
             state.currentDay = 4;
             saveState();
             updateUI();
+            attachEventListeners();
         }
 
-        function selectCategory(category) {
-            document.q
+        function saveDay4() {
+            const name = document.getElementById('distractionName').value.trim();
+            const action = document.getElementById('distractionAction').value.trim();
+            
+            if (!name || !action) {
+                alert('Distraksi dan tindakan harus diisi!');
+                return;
+            }
+            
+            state.eliminatedDistrac
